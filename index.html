@@ -1,0 +1,412 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Security</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #020503;
+  color: #00ff41;
+  font-family: Consolas, monospace;
+  overflow: hidden;
+}
+
+body.running { cursor: none; }
+
+header {
+  background: #160000;
+  color: red;
+  padding: 14px;
+  text-align: center;
+  font-size: 21px;
+  font-weight: bold;
+  animation: blink .7s infinite;
+}
+
+.warning {
+  color: red;
+  text-align: center;
+  font-size: 22px;
+  margin: 12px;
+  text-shadow: 0 0 12px red;
+}
+
+#terminal {
+  height: 23vh;
+  overflow: hidden;
+  padding: 12px;
+  font-size: 12px;
+}
+
+#workspace {
+  height: 65vh;
+  overflow: auto;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(190px,1fr));
+  gap: 12px;
+  align-content: start;
+}
+
+.folder {
+  background: #07150a;
+  border: 1px solid #087d27;
+  padding: 12px;
+  min-height: 145px;
+  box-shadow: 0 0 12px #00ff4122;
+  animation: appear .3s;
+}
+
+.folder-title {
+  color: #00ff41;
+  font-size: 15px;
+  border-bottom: 1px solid #087d27;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+}
+
+.folder-title span {
+  font-size: 23px;
+  margin-right: 7px;
+}
+
+.file {
+  font-size: 12px;
+  padding: 5px;
+  color: #aaffb9;
+  animation: appear .3s;
+  overflow-wrap: anywhere;
+}
+
+.progress {
+  height: 6px;
+  background: #17251a;
+  margin-top: 8px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.bar {
+  height: 100%;
+  width: 0%;
+  background: #00ff41;
+  transition: width .3s;
+}
+
+.percent {
+  font-size: 10px;
+  color: #00ff41;
+  margin-top: 4px;
+}
+
+.window {
+  position: fixed;
+  width: 250px;
+  background: #07150a;
+  border: 1px solid #00ff41;
+  box-shadow: 0 0 20px #00ff4155;
+  padding: 10px;
+  z-index: 5;
+  animation: appear .3s;
+}
+
+.window-title {
+  color: #00ff41;
+  border-bottom: 1px solid #087d27;
+  padding-bottom: 7px;
+  margin-bottom: 8px;
+}
+
+#start {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  z-index: 10;
+}
+
+button {
+  background: #061b0a;
+  color: #00ff41;
+  border: 1px solid #00ff41;
+  padding: 14px 24px;
+  cursor: pointer;
+  font: bold 16px Consolas;
+  margin: 10px;
+}
+
+#finish {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #050000;
+  z-index: 20;
+  place-content: center;
+  text-align: center;
+}
+
+#finish button { cursor: pointer; }
+
+@keyframes blink {
+  50% { opacity: .35; }
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: scale(.7); }
+  to { opacity: 1; transform: scale(1); }
+}
+</style>
+</head>
+
+<body>
+
+<div id="start">
+  <h1 style="color:#00ff41">              </h1>
+  <p style="color:#00ff41">Click to continue</p>
+  <button onclick="start()">CLIQUE AQUI</button>
+</div>
+
+<header>⚠ ACESSO NÃO AUTORIZADO ⚠</header>
+
+<div class="warning">SYSTEM COMPROMISED</div>
+
+<div id="terminal"></div>
+
+<div id="workspace"></div>
+
+<div id="finish">
+  <h1 style="color:red;font-size:38px">
+    😂 PEGADINHA!
+  </h1>
+  <h2 style="color:#00ff41">
+    SEU COMPUTADOR ESTÁ SEGURO!
+  </h2>
+  <p style="color:#aaa">
+    Nenhum arquivo real foi acessado ou copiado.
+  </p>
+  <button onclick="location.reload()">REINICIAR</button>
+</div>
+
+<script>
+const messages = [
+  "Estabelecendo conexão simulada...",
+  "Verificando diretórios fictícios...",
+  "Preparando transferência de demonstração...",
+  "Criando sessão visual...",
+  "Analisando estrutura de pastas fictícia...",
+  "Preparando arquivos de demonstração...",
+  "Transferência visual iniciada...",
+  "SYSTEM ACCESS GRANTED"
+];
+
+const folders = [
+  {
+    name: "Documents",
+    files: [
+      "passwords.txt",
+      "accounts.db",
+      "personal_notes.doc",
+      "system_backup.zip",
+      "private_data.txt"
+    ]
+  },
+  {
+    name: "Pictures",
+    files: [
+      "IMG_2048.jpg",
+      "IMG_3091.png",
+      "family_photo.jpg",
+      "backup_photos.rar"
+    ]
+  },
+  {
+    name: "Downloads",
+    files: [
+      "setup.exe",
+      "document.pdf",
+      "archive.zip",
+      "download_final.rar"
+    ]
+  },
+  {
+    name: "Desktop",
+    files: [
+      "important_file.txt",
+      "project_backup.zip",
+      "access_data.dat",
+      "notes.txt"
+    ]
+  },
+  {
+    name: "System",
+    files: [
+      "system32.log",
+      "config.sys",
+      "registry.dat",
+      "security.log"
+    ]
+  },
+  {
+    name: "Database",
+    files: [
+      "users.db",
+      "records.sql",
+      "accounts_backup.zip",
+      "data_final.dat"
+    ]
+  }
+];
+
+let count = 0;
+let timer;
+let fileCount = 0;
+let finished = false;
+
+function log(message) {
+  const terminal = document.getElementById("terminal");
+  const line = document.createElement("div");
+  line.textContent = "> " + message;
+  terminal.appendChild(line);
+
+  while (terminal.children.length > 12) {
+    terminal.removeChild(terminal.firstChild);
+  }
+}
+
+function createFolder(folder, index) {
+  const card = document.createElement("div");
+  card.className = "folder";
+  card.innerHTML = `
+    <div class="folder-title">
+      <span>📁</span>${folder.name}
+    </div>
+    <div class="contents"></div>
+    <div class="progress">
+      <div class="bar"></div>
+    </div>
+    <div class="percent">0% - Preparando</div>
+  `;
+
+  document.getElementById("workspace").appendChild(card);
+
+  folder.element = card;
+  folder.current = 0;
+}
+
+function addFile(folder) {
+  if (folder.current >= folder.files.length) return;
+
+  const contents = folder.element.querySelector(".contents");
+  const fileName = folder.files[folder.current];
+
+  const file = document.createElement("div");
+  file.className = "file";
+  file.textContent = "📄 " + fileName;
+
+  contents.appendChild(file);
+
+  folder.current++;
+  fileCount++;
+
+  const percent = Math.round(
+    folder.current / folder.files.length * 100
+  );
+
+  folder.element.querySelector(".bar").style.width =
+    percent + "%";
+
+  folder.element.querySelector(".percent").textContent =
+    percent + "% - Demonstração";
+
+  log("Transferindo arquivo fictício: " + fileName);
+}
+
+function createWindow() {
+  const win = document.createElement("div");
+  win.className = "window";
+
+  const x = Math.random() * Math.max(10, window.innerWidth - 270);
+  const y = 100 + Math.random() * Math.max(10, window.innerHeight - 330);
+
+  win.style.left = x + "px";
+  win.style.top = y + "px";
+
+  win.innerHTML = `
+    <div class="window-title">SYSTEM PROCESS</div>
+    <div style="color:#aaffb9;font-size:12px">
+      Processando dados fictícios...
+    </div>
+    <div style="color:#00ff41;margin-top:8px;font-size:11px">
+      STATUS: RUNNING
+    </div>
+  `;
+
+  document.body.appendChild(win);
+
+  setTimeout(() => win.remove(), 4500);
+}
+
+function start() {
+  document.getElementById("start").style.display = "none";
+  document.body.classList.add("running");
+
+  if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+
+  folders.forEach(createFolder);
+
+  log("Iniciando simulação...");
+  log("Nenhum arquivo real será acessado.");
+
+  timer = setInterval(() => {
+    if (finished) return;
+
+    const available = folders.filter(
+      folder => folder.current < folder.files.length
+    );
+
+    if (available.length === 0) {
+      clearInterval(timer);
+      finished = true;
+
+      log("Demonstração concluída.");
+
+      setTimeout(() => {
+        document.body.classList.remove("running");
+        document.getElementById("finish").style.display = "grid";
+      }, 3500);
+
+      return;
+    }
+
+    const folder = available[
+      Math.floor(Math.random() * available.length)
+    ];
+
+    addFile(folder);
+
+    count++;
+
+    if (count % 4 === 0) {
+      createWindow();
+    }
+
+    if (Math.random() > 0.65) {
+      log(messages[Math.floor(Math.random() * messages.length)]);
+    }
+
+  }, 650);
+}
+</script>
+
+</body>
+</html>
